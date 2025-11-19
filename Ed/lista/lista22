@@ -1,0 +1,263 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Item
+{
+    int dado;
+    struct Item *prox;
+    struct Item *prev;
+
+} Item;
+
+typedef struct
+{
+    Item *primeiro;
+    Item *ultimo;
+    int tamanho;
+} Lista;
+
+Lista *iniciar()
+{
+    Lista *novaLista = malloc(sizeof(Lista));
+
+    if (novaLista == NULL)
+    {
+        return NULL;
+    }
+
+    novaLista->primeiro = NULL;
+    novaLista->ultimo = NULL;
+    novaLista->tamanho = 0;
+
+    return novaLista;
+}
+
+int add(Lista *novaLista, int dado1)
+{
+    Item *newItem = malloc(sizeof(Item));
+
+    if (newItem == NULL)
+    {
+        return 1;
+    }
+
+    newItem->dado = dado1;
+    newItem->prox = novaLista->primeiro;
+
+    novaLista->primeiro = newItem;
+
+    if (novaLista->tamanho == 0)
+    {
+        novaLista->ultimo = newItem;
+    }
+
+    novaLista->tamanho++;
+
+    return 0;
+}
+
+int addBack(Lista *novaLista, int dado1)
+{
+    Item *newItem = malloc(sizeof(Item));
+
+    if (newItem == NULL)
+    {
+        return 1;
+    }
+
+    newItem->dado = dado1;
+    newItem->prox = NULL;
+
+    if (novaLista->tamanho == 0)
+    {
+        novaLista->primeiro = newItem;
+        novaLista->ultimo = newItem;
+    }
+
+    else
+    {
+        novaLista->ultimo->prox = newItem;
+        novaLista->ultimo = newItem;
+    }
+
+    novaLista->tamanho++;
+
+    return 0;
+}
+
+int remover(Lista *novaLista)
+{
+    if (novaLista == NULL || novaLista->tamanho == 0)
+    {
+        return 1;
+    }
+
+    Item *temporario = novaLista->primeiro;
+    novaLista->primeiro = temporario->prox;
+
+    free(temporario);
+    novaLista->tamanho--;
+
+    if (novaLista->tamanho == 0)
+    {
+        novaLista->ultimo = NULL;
+    }
+
+    return 0;
+}
+
+int removeBack(Lista *novaLista)
+{
+    if (novaLista->tamanho == 0)
+        return 1;
+
+    Item *removido = novaLista->ultimo;
+    Item *penultimo = removido->prev;
+
+    if (penultimo != NULL)
+    {
+        penultimo->prox = NULL;
+    }
+    else
+    {
+        novaLista->primeiro = NULL;
+    }
+
+    novaLista->ultimo = penultimo;
+    novaLista->tamanho--;
+    free(removido);
+    return 0;
+}
+
+void printList(Lista *novaLista)
+{
+    if (novaLista == NULL || novaLista->tamanho == 0)
+    {
+        return;
+    }
+
+    Item *aux = novaLista->primeiro;
+
+    while (aux != NULL)
+    {
+        printf("%d", aux->dado);
+        if (aux->prox != NULL)
+        {
+            printf(" ");
+        }
+        aux = aux->prox;
+    }
+}
+
+void removeEsp(Lista *minhaLista, int dado)
+{
+    if (minhaLista->primeiro == NULL || minhaLista->tamanho == 0)
+    {
+        return;
+    }
+
+    Item *removido = minhaLista->primeiro;
+    Item *anterior = NULL;
+
+    while (removido != NULL && removido->dado != dado)
+    {
+        anterior = removido;
+        removido = removido->prox;
+    }
+
+    if (removido == NULL)
+    {
+        return;
+    }
+
+    if (anterior == NULL)
+    {
+        minhaLista->primeiro = removido->prox;
+    }
+    else
+    {
+        anterior->prox = removido->prox;
+    }
+
+    if (removido == minhaLista->ultimo)
+    {
+        minhaLista->ultimo = anterior;
+    }
+
+    free(removido);
+    minhaLista->tamanho--;
+
+    if (minhaLista->tamanho == 0)
+    {
+        minhaLista->primeiro = NULL;
+        minhaLista->ultimo = NULL;
+    }
+
+    minhaLista->tamanho--;
+}
+
+void freeList(Lista *novaLista)
+{
+    if (novaLista == NULL)
+    {
+        return;
+    }
+    Item *aux = novaLista->primeiro;
+
+    while (aux != NULL)
+    {
+        Item *livrado = aux;
+        aux = aux->prox;
+        free(livrado);
+    }
+
+    free(novaLista);
+}
+
+int main()
+{
+    Lista *L = iniciar();
+
+    int N;
+    scanf("%d", &N);
+
+    for (int i = 0; i < N; i++)
+    {
+        char comando[100];
+        int X;
+
+        scanf("%s", comando);
+
+        if (strcmp(comando, "insert") == 0)
+        {
+            scanf("%d", &X);
+            add(L, X);
+        }
+        else if (strcmp(comando, "delete") == 0)
+        {
+            scanf("%d", &X);
+            removeEsp(L, X);
+        }
+        else if (strcmp(comando, "deleteFirst") == 0)
+        {
+            remover(L);
+        }
+        else if (strcmp(comando, "deleteLast") == 0)
+        {
+            removeBack(L);
+        }
+    }
+
+    Item *aux = L->primeiro;
+    while (aux != NULL)
+    {
+        printf("%d", aux->dado);
+        if (aux->prox != NULL)
+        {
+            printf(" ");
+        }
+        aux = aux->prox;
+    }
+    printf("\n");
+}
